@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:quickbite}
+    username: ${DATABASE_USERNAME:quickbite}
+    password: ${DATABASE_PASSWORD:quickbite}
+  sql:
+    init:
+      mode: ${INIT_DB:always}
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+server:
+  port: ${PORT:8080}
