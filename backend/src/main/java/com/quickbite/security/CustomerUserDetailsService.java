@@ -1,7 +1,6 @@
 package com.quickbite.security;
 
 import com.quickbite.repository.CustomerRepository;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -25,11 +24,7 @@ public class CustomerUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         return customerRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT))
-                .map(c -> User.withUsername(c.email())
-                        .password(c.password())
-                        .disabled(!c.enabled())
-                        .roles("CUSTOMER")
-                        .build())
+                .map(c -> new QuickBiteUser(c.id(), c.email(), c.password(), c.enabled()))
                 .orElseThrow(() -> new UsernameNotFoundException("No customer with that email"));
     }
 }

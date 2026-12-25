@@ -28,4 +28,19 @@ On startup `schema.sql` recreates the tables and `data.sql` loads sample data
 | POST | /api/auth/logout | ends the session |
 | GET | /api/auth/me | the logged-in customer, 401 if not logged in |
 
+| GET | /api/cart | my cart: lines with current menu prices and the total |
+| POST | /api/cart/items | JSON `menu_item_id, quantity` (default 1); adds to an existing line |
+| PATCH | /api/cart/items/{menuItemId} | JSON `quantity`; 0 removes the line |
+| DELETE | /api/cart | empties the cart |
+| POST | /api/cart/checkout | turns the cart into an order; 400 if the cart is empty |
+| GET | /api/orders | my orders, newest first |
+
 Menus are public; everything else needs a logged-in session. Passwords are stored as BCrypt hashes.
+
+## Design notes
+
+- **Money** is `NUMERIC(10,2)` in Postgres and `BigDecimal` in Java, never `double`.
+- **Cart total is computed, not stored**, from the lines and the menu's current prices, so it can't get out of sync.
+- **Orders copy name and price** at checkout, so a later menu change doesn't rewrite past orders.
+- **Add to cart is one atomic SQL statement** (`INSERT ... ON CONFLICT DO UPDATE`), so simultaneous adds don't lose updates.
+- **Checkout locks the cart row** (`SELECT ... FOR UPDATE`) inside one transaction. `CartConcurrencyTest` fires 10 checkouts of the same cart at once: with the lock it makes exactly 1 order; with the lock removed it made 10.

@@ -51,8 +51,8 @@ public class CustomerService {
         return CustomerDto.from(saved);
     }
 
-    public CustomerDto getByEmail(String email) {
-        return customerRepository.findByEmail(email)
+    public CustomerDto getById(long customerId) {
+        return customerRepository.findById(customerId)
                 .map(CustomerDto::from)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
     }

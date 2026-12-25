@@ -6,7 +6,7 @@ import com.quickbite.service.CustomerService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.User;
+import com.quickbite.security.QuickBiteUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -35,7 +35,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public CustomerDto me(@AuthenticationPrincipal User user) {
-        return customerService.getByEmail(user.getUsername());
+    public CustomerDto me(@AuthenticationPrincipal QuickBiteUser user) {
+        return customerService.getById(user.getCustomerId());
     }
 }
