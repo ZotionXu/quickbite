@@ -29,7 +29,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/restaurants/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
-                        .requestMatchers("/error").permitAll()
+                        .requestMatchers("/error", "/actuator/health").permitAll()
+                        // the React app's files and page routes
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/login", "/cart", "/orders").permitAll()
                         .anyRequest().authenticated())
                 // Not logged in: answer 401 instead of redirecting to a login page (this is an API).
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

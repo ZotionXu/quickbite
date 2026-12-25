@@ -3,10 +3,23 @@ spring:
     url: jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:quickbite}
     username: ${DATABASE_USERNAME:quickbite}
     password: ${DATABASE_PASSWORD:quickbite}
-  sql:
-    init:
-      mode: ${INIT_DB:always}
+  # Tables and seed data come from versioned Flyway migrations in db/migration.
+  flyway:
+    enabled: true
   jackson:
     property-naming-strategy: SNAKE_CASE
 server:
   port: ${PORT:8080}
+  # Behind a load balancer (App Runner) that ends HTTPS: trust its X-Forwarded-* headers.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

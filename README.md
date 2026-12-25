@@ -5,6 +5,12 @@ Food ordering platform: browse restaurants and menus, search, cart, checkout.
 - Backend: Java 21, Spring Boot 3.4, Spring Security, Spring Data JDBC, PostgreSQL
 - Front end: React 19 + TypeScript + Vite, React Router
 
+## Run everything with Docker
+
+    docker compose up --build    # Postgres + app, open http://localhost:8080
+
+Deploying to AWS (ECR, App Runner, RDS): see [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Run the backend locally
 
 Needs a PostgreSQL database `quickbite` (user/password `quickbite`), or set
@@ -14,8 +20,8 @@ Needs a PostgreSQL database `quickbite` (user/password `quickbite`), or set
     mvn spring-boot:run          # http://localhost:8080/api/restaurants
     mvn test                     # tests use the `quickbite_test` database
 
-On startup `schema.sql` recreates the tables and `data.sql` loads sample data
-(turn off with `INIT_DB=never`).
+Tables and sample data are created by Flyway migrations in
+`backend/src/main/resources/db/migration` the first time the app starts.
 
 ## Run the front end
 
@@ -47,6 +53,7 @@ Menus are public; everything else needs a logged-in session. Passwords are store
 
 ## Design notes
 
+- **Schema changes** are versioned Flyway migrations, so a deploy never drops data.
 - **Money** is `NUMERIC(10,2)` in Postgres and `BigDecimal` in Java, never `double`.
 - **Cart total is computed, not stored**, from the lines and the menu's current prices, so it can't get out of sync.
 - **Orders copy name and price** at checkout, so a later menu change doesn't rewrite past orders.
