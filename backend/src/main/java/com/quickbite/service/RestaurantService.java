@@ -30,12 +30,25 @@ public class RestaurantService {
      * instead of one menu query per restaurant (the "N+1" problem).
      */
     public List<RestaurantDto> getRestaurantsWithMenus() {
+        return withMenus(restaurantRepository.findAll());
+    }
+
+    /** Search by restaurant name or dish. The user's text is escaped so % and _ are matched literally. */
+    public List<RestaurantDto> search(String query) {
+        String escaped = query.trim()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+        return withMenus(restaurantRepository.search("%" + escaped + "%"));
+    }
+
+    private List<RestaurantDto> withMenus(List<RestaurantEntity> restaurants) {
         Map<Long, List<MenuItemDto>> menusByRestaurant = menuItemRepository.findAll().stream()
                 .sorted(Comparator.comparing(MenuItemEntity::id))
                 .collect(Collectors.groupingBy(MenuItemEntity::restaurantId,
                         Collectors.mapping(MenuItemDto::from, Collectors.toList())));
 
-        return restaurantRepository.findAll().stream()
+        return restaurants.stream()
                 .sorted(Comparator.comparing(RestaurantEntity::id))
                 .map(r -> RestaurantDto.from(r, menusByRestaurant.getOrDefault(r.id(), List.of())))
                 .toList();

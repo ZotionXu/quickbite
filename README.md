@@ -3,7 +3,7 @@
 Food ordering platform: browse restaurants and menus, search, cart, checkout.
 
 - Backend: Java 21, Spring Boot 3.4, Spring Security, Spring Data JDBC, PostgreSQL
-- Front end (later): React + TypeScript + Vite
+- Front end: React 19 + TypeScript + Vite, React Router
 
 ## Run the backend locally
 
@@ -17,11 +17,19 @@ Needs a PostgreSQL database `quickbite` (user/password `quickbite`), or set
 On startup `schema.sql` recreates the tables and `data.sql` loads sample data
 (turn off with `INIT_DB=never`).
 
-## API so far
+## Run the front end
+
+    cd frontend
+    npm install
+    npm run dev                  # http://localhost:5173, forwards /api to the backend on :8080
+
+Pages: restaurants with search, log in / sign up, cart, orders.
+
+## API
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | /api/restaurants | all restaurants with their menus |
+| GET | /api/restaurants | all restaurants with their menus; `?q=` searches restaurant and dish names |
 | GET | /api/restaurants/{id} | one restaurant and its menu, 404 if missing |
 | POST | /api/auth/signup | JSON `email, password, first_name, last_name`; 201, 409 if email taken, 400 if invalid |
 | POST | /api/auth/login | form fields `email, password`; 200 and a session cookie, 401 if wrong |

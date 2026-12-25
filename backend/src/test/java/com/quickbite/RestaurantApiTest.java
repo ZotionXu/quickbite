@@ -45,4 +45,14 @@ class RestaurantApiTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Restaurant 999 not found"));
     }
+
+    @Test
+    void searchFindsRestaurantsByNameOrDish() throws Exception {
+        mockMvc.perform(get("/api/restaurants").param("q", "sushi"))
+                .andExpect(jsonPath("$[*].name").value(org.hamcrest.Matchers.contains("Sushi Ota")));
+        mockMvc.perform(get("/api/restaurants").param("q", "PORK")) // dish names, any case
+                .andExpect(jsonPath("$[*].name").value(org.hamcrest.Matchers.contains("Taco Express", "Noodle House")));
+        mockMvc.perform(get("/api/restaurants").param("q", "%"))   // % is a literal, not "match everything"
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
 }
